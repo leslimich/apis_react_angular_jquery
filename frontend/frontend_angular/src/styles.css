@@ -1,0 +1,26 @@
+/* Forzar el fondo rosa en toda la página */
+html, body {
+  background-color: #ffd1dc !important;
+  margin: 0;
+  padding: 20px;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #2c3e50;
+}
+
+/* Forzar que las cajas de texto sean blancas y legibles */
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+  border: 1px solid #ccc !important;
+  border-radius: 6px;
+  background-color: #ffffff !important;
+  color: #333333 !important;
+  font-size: 14px;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #666;
+}

@@ -1,0 +1,125 @@
+/* Forzar el fondo rosa en toda la página y limpiar estilos heredados */
+html, body {
+  background-color: #ffd1dc !important; /* Un rosa pastel suave */
+  margin: 0;
+  padding: 20px;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #2c3e50;
+}
+
+/* Contenedor principal */
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Título principal limpio sin imágenes de fondo */
+h1 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 30px;
+  background: none !important;
+  padding: 0;
+}
+
+/* Grid de los módulos */
+.grid-biblioteca {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+/* Tarjetas de cada módulo */
+.card {
+  background: #ffffff !important;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+/* Títulos internos */
+.card h2 {
+  font-size: 20px;
+  margin-top: 0;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.autores h2 { color: #007bff; border-bottom: 2px solid #007bff; }
+.libros h2 { color: #e67e22; border-bottom: 2px solid #e67e22; }
+.prestamos h2 { color: #9b59b6; border-bottom: 2px solid #9b59b6; }
+
+/* Forzar que los inputs se vean claros y estilizados */
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+  border: 1px solid #ccc !important;
+  border-radius: 6px;
+  background-color: #ffffff !important;
+  color: #333333 !important;
+  font-size: 14px;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #666;
+}
+
+label {
+  font-weight: 600;
+  font-size: 13px;
+  display: block;
+  margin-bottom: 6px;
+  color: #555;
+}
+
+/* Botones */
+button {
+  width: 100%;
+  padding: 12px;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.2s ease;
+}
+
+.autores button { background-color: #007bff; }
+.autores button:hover { background-color: #0056b3; }
+
+.libros button { background-color: #e67e22; }
+.libros button:hover { background-color: #d35400; }
+
+.prestamos button { background-color: #9b59b6; }
+.prestamos button:hover { background-color: #8e44ad; }
+
+/* Listas */
+h3 {
+  font-size: 16px;
+  margin-top: 25px;
+  color: #666;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+li {
+  padding: 10px 12px;
+  background: #f8f9fa;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #eee;
+}

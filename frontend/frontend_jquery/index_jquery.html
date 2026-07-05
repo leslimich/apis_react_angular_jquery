@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Biblioteca Unificado - jQuery</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; color: #333; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .grid-biblioteca { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        
+        /* Colores distintivos para cada microservicio */
+        .box.autores h2 { color: #007bff; border-bottom: 2px solid #007bff; }
+        .box.libros h2 { color: #e67e22; border-bottom: 2px solid #e67e22; }
+        .box.prestamos h2 { color: #9b59b6; border-bottom: 2px solid #9b59b6; }
+        
+        h2 { margin-top: 0; padding-bottom: 8px; }
+        h3 { margin-top: 20px; margin-bottom: 10px; font-size: 16px; color: #555; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 14px; }
+        input, textarea, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ced4da; border-radius: 4px; background: #fff; }
+        
+        button { width: 100%; padding: 10px; color: white; border: none; border-radius: 4px; font-size: 15px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        .autores button { background-color: #007bff; }
+        .libros button { background-color: #e67e22; }
+        .prestamos button { background-color: #9b59b6; }
+        
+        ul { list-style: none; padding: 0; max-height: 180px; overflow-y: auto; border: 1px solid #e9ecef; border-radius: 4px; }
+        li { background: #f8f9fa; padding: 10px; margin-bottom: 6px; border-radius: 4px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+        .autores li { border-left: 4px solid #007bff; }
+        .libros li { border-left: 4px solid #e67e22; }
+        .prestamos li { border-left: 4px solid #9b59b6; }
+        .badge { background: #6c757d; color: white; padding: 2px 6px; border-radius: 10px; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+    <h1> Panel General de Biblioteca (Microservicios)</h1>
+
+    <div class="grid-biblioteca">
+
+        <div class="box autores">
+            <h2> Módulo Autores</h2>
+            <form id="formAutor">
+                <div class="form-group">
+                    <input type="text" id="authNombre" required placeholder="Nombre">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="authPaterno" required placeholder="Apellido Paterno">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="authMaterno" placeholder="Apellido Materno">
+                </div>
+                <button type="submit">Guardar Autor</button>
+            </form>
+            <h3>Lista de Autores</h3>
+            <ul id="listaAutores"></ul>
+        </div>
+
+        <div class="box libros">
+            <h2> Módulo Libros</h2>
+            <form id="formLibro">
+                <div class="form-group">
+                    <input type="text" id="bookNombre" required placeholder="Título del Libro">
+                </div>
+                <div class="form-group">
+                    <input type="number" id="bookPaginas" required placeholder="Páginas">
+                </div>
+                <div class="form-group">
+                    <textarea id="bookDesc" rows="1" placeholder="Descripción breve"></textarea>
+                </div>
+                <button type="submit">Guardar Libro</button>
+            </form>
+            <h3>Inventario de Libros</h3>
+            <ul id="listaLibros"></ul>
+        </div>
+
+        <div class="box prestamos">
+            <h2> Módulo Préstamos</h2>
+            <form id="formPrestamo">
+                <div class="form-group">
+                    <label>Selecciona Libro:</label>
+                    <select id="selectLibro" required>
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Selecciona Autor:</label>
+                    <select id="selectAutor" required>
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                </div>
+                <button type="submit">Registrar Préstamo</button>
+            </form>
+            <h3>Historial de Préstamos</h3>
+            <ul id="listaPrestamos"></ul>
+        </div>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            const API_AUTORES   = "http://localhost:5001/api/autores";
+            const API_LIBROS    = "http://localhost:5002/api/libros";
+            const API_PRESTAMOS = "http://localhost:5003/api/prestamos";
+
+            // === DATOS FALSOS (MOCK) POR SI LAS APIS ESTÁN APAGADAS ===
+            const autoresMock = [
+                { id: 1, nombre: "Gabriel", apellido_paterno: "García", apellido_materno: "Márquez" },
+                { id: 2, nombre: "Juan", apellido_paterno: "Rulfo", apellido_materno: "" }
+            ];
+            const librosMock = [
+                { id: 1, nombre: "Cien años de soledad", paginas: 496, descripcion: "Realismo mágico" },
+                { id: 2, nombre: "El Llano en llamas", paginas: 150, descripcion: "Antología de cuentos" }
+            ];
+            const prestamosMock = [
+                { id: 1, id_libro: 1, id_autor: 1, fecha: new Date() }
+            ];
+
+            // === CARGA DE AUTORES ===
+            function obtenerAutores() {
+                $.ajax({
+                    url: API_AUTORES,
+                    type: 'GET',
+                    success: function(autores) {
+                        renderAutores(autores);
+                    },
+                    error: function() {
+                        console.warn("API Autores offline. Cargando datos simulados.");
+                        renderAutores(autoresMock);
+                    }
+                });
+            }
+
+            function renderAutores(lista) {
+                $('#listaAutores').empty();
+                $('#selectAutor').html('<option value="">-- Seleccionar --</option>');
+                lista.forEach(a => {
+                    const completo = `${a.nombre} ${a.apellido_paterno} ${a.apellido_materno || ''}`;
+                    $('#listaAutores').append(`<li><span>${completo}</span><span class="badge">ID: ${a.id}</span></li>`);
+                    $('#selectAutor').append(`<option value="${a.id}">${completo}</option>`);
+                });
+            }
+
+            // === CARGA DE LIBROS ===
+            function obtenerLibros() {
+                $.ajax({
+                    url: API_LIBROS,
+                    type: 'GET',
+                    success: function(libros) {
+                        renderLibros(libros);
+                    },
+                    error: function() {
+                        console.warn("API Libros offline. Cargando datos simulados.");
+                        renderLibros(librosMock);
+                    }
+                });
+            }
+
+            function renderLibros(lista) {
+                $('#listaLibros').empty();
+                $('#selectLibro').html('<option value="">-- Seleccionar --</option>');
+                lista.forEach(l => {
+                    $('#listaLibros').append(`<li><span><b>${l.nombre}</b> (${l.paginas} pág.)</span><span class="badge">ID: ${l.id}</span></li>`);
+                    $('#selectLibro').append(`<option value="${l.id}">${l.nombre}</option>`);
+                });
+            }
+
+            // === CARGA DE PRÉSTAMOS ===
+            function obtenerPrestamos() {
+                $.ajax({
+                    url: API_PRESTAMOS,
+                    type: 'GET',
+                    success: function(prestamos) {
+                        renderPrestamos(prestamos);
+                    },
+                    error: function() {
+                        console.warn("API Préstamos offline. Cargando historial simulado.");
+                        renderPrestamos(prestamosMock);
+                    }
+                });
+            }
+
+            function renderPrestamos(lista) {
+                $('#listaPrestamos').empty();
+                lista.forEach(p => {
+                    const f = new Date(p.fecha).toLocaleDateString('es-MX');
+                    $('#listaPrestamos').append(`<li><span> Libro: ${p.id_libro}  Autor: ${p.id_autor}</span><span class="badge">${f}</span></li>`);
+                });
+            }
+
+            // === SUBMITS DE LOS FORMULARIOS ===
+            $('#formAutor').on('submit', function(e) {
+                e.preventDefault();
+                const data = { nombre: $('#authNombre').val(), apellido_paterno: $('#authPaterno').val(), apellido_materno: $('#authMaterno').val() };
+                $.ajax({
+                    url: API_AUTORES,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function() { alert("Autor guardado en BD"); obtenerAutores(); $('#formAutor')[0].reset(); },
+                    error: function() { alert("API Offline: Simulando inserción"); autoresMock.push({id: autoresMock.length + 1, ...data}); renderAutores(autoresMock); $('#formAutor')[0].reset(); }
+                });
+            });
+
+            $('#formLibro').on('submit', function(e) {
+                e.preventDefault();
+                const data = { nombre: $('#bookNombre').val(), paginas: parseInt($('#bookPaginas').val()), descripcion: $('#bookDesc').val() };
+                $.ajax({
+                    url: API_LIBROS,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function() { alert("Libro guardado en BD"); obtenerLibros(); $('#formLibro')[0].reset(); },
+                    error: function() { alert("API Offline: Simulando inserción"); librosMock.push({id: librosMock.length + 1, ...data}); renderLibros(librosMock); $('#formLibro')[0].reset(); }
+                });
+            });
+
+            $('#formPrestamo').on('submit', function(e) {
+                e.preventDefault();
+                const data = { id_libro: parseInt($('#selectLibro').val()), id_autor: parseInt($('#selectAutor').val()) };
+                $.ajax({
+                    url: API_PRESTAMOS,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function() { alert("Préstamo guardado en BD"); obtenerPrestamos(); },
+                    error: function() { alert("API Offline: Simulando préstamo"); prestamosMock.push({id: prestamosMock.length + 1, ...data, fecha: new Date()}); renderPrestamos(prestamosMock); }
+                });
+            });
+
+            // EJECUCIÓN INICIAL
+            obtenerAutores();
+            obtenerLibros();
+            obtenerPrestamos();
+        });
+    </script>
+</body>
+</html>

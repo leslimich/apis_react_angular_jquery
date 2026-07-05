@@ -1,0 +1,64 @@
+<div class="app-container">
+  <h1>Panel General Biblioteca - Frontend en Angular</h1>
+
+  <div class="grid-biblioteca">
+    <div class="card autores">
+      <h2>Módulo Autores (API 5001)</h2>
+      <form (ngSubmit)="guardarAutor()">
+        <input type="text" name="nomAutor" placeholder="Nombre" required [(ngModel)]="formAutor.nombre" />
+        <input type="text" name="patAutor" placeholder="Apellido Paterno" required [(ngModel)]="formAutor.apellido_paterno" />
+        <input type="text" name="matAutor" placeholder="Apellido Materno" [(ngModel)]="formAutor.apellido_materno" />
+        <button type="submit">Guardar Autor</button>
+      </form>
+      <h3>Lista de Autores</h3>
+      <ul>
+        <li *ngFor="let a of autores">
+          <span>{{ a.nombre }} {{ a.apellido_paterno }}</span>
+          <span class="badge">ID: {{ a.id }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card libros">
+      <h2>Módulo Libros (API 5002)</h2>
+      <form (ngSubmit)="guardarLibro()">
+        <input type="text" name="nomLibro" placeholder="Título del Libro" required [(ngModel)]="formLibro.nombre" />
+        <input type="number" name="pagLibro" placeholder="Páginas" required [(ngModel)]="formLibro.paginas" />
+        <input type="text" name="descLibro" placeholder="Descripción" [(ngModel)]="formLibro.descripcion" />
+        <button type="submit">Guardar Libro</button>
+      </form>
+      <h3>Inventario</h3>
+      <ul>
+        <li *ngFor="let l of libros">
+          <span><b>{{ l.nombre }}</b> ({{ l.paginas }} pág.)</span>
+          <span class="badge">ID: {{ l.id }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card prestamos">
+      <h2>Módulo Préstamos (API 5003)</h2>
+      <form (ngSubmit)="guardarPrestamo()">
+        <label>Selecciona Libro:</label>
+        <select name="selLibro" required [(ngModel)]="formPrestamo.id_libro">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let l of libros" [value]="l.id">{{ l.nombre }}</option>
+        </select>
+
+        <label>Selecciona Autor:</label>
+        <select name="selAutor" required [(ngModel)]="formPrestamo.id_autor">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let a of autores" [value]="a.id">{{ a.nombre }} {{ a.apellido_paterno }}</option>
+        </select>
+        <button type="submit">Registrar Préstamo</button>
+      </form>
+      <h3>Historial de Préstamos</h3>
+      <ul>
+        <li *ngFor="let p of prestamos">
+          <span>Libro ID: {{ p.id_libro }} a Autor ID: {{ p.id_autor }}</span>
+          <span class="badge">{{ formatearFecha(p.fecha) }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

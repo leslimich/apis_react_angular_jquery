@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Módulo de Autores - Biblioteca</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f4f9; }
+        .form-group { margin-bottom: 10px; }
+        input { padding: 8px; width: 250px; display: block; margin-top: 5px; }
+        button { padding: 8px 15px; background: #007bff; color: white; border: none; cursor: pointer; margin-top: 10px;}
+        button:hover { background: #0056b3; }
+        ul { list-style-type: none; padding: 0; }
+        li { background: white; margin: 5px 0; padding: 10px; border-left: 5px solid #007bff; }
+    </style>
+</head>
+<body>
+
+    <h2>Registrar Nuevo Autor</h2>
+    <form id="autorForm">
+        <div class="form-group">
+            <input type="text" id="nombre" placeholder="Nombre" required>
+        </div>
+        <div class="form-group">
+            <input type="text" id="apellido_paterno" placeholder="Apellido Paterno" required>
+        </div>
+        <div class="form-group">
+            <input type="text" id="apellido_materno" placeholder="Apellido Materno">
+        </div>
+        <button type="submit">Guardar Autor</button>
+    </form>
+
+    <hr>
+
+    <h2>Listado de Autores</h2>
+    <button id="btnCargar">Actualizar Lista</button>
+    <ul id="listaAutores"></ul>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            const API_URL = "http://localhost:5001/api/autores";
+
+            // FUNCIÓN GET
+            function cargarAutores() {
+                $('#listaAutores').html('<li>Cargando autores...</li>');
+                $.ajax({
+                    url: API_URL,
+                    type: 'GET',
+                    success: function(autores) {
+                        $('#listaAutores').empty();
+                        if(autores.length === 0) {
+                            $('#listaAutores').append('<li>No hay autores registrados.</li>');
+                        }
+                        autores.forEach(autor => {
+                            $('#listaAutores').append(`
+                                <li>
+                                    <strong>ID: ${autor.id}</strong> - ${autor.nombre} ${autor.apellido_paterno} ${autor.apellido_materno || ''}
+                                </li>
+                            `);
+                        });
+                    }
+                });
+            }
+
+            // Cargar automáticamente al abrir la página
+            cargarAutores();
+            $('#btnCargar').on('click', cargarAutores);
+
+            // FUNCIÓN POST
+            $('#autorForm').on('submit', function(e) {
+                e.preventDefault();
+
+                const datosAutor = {
+                    nombre: $('#nombre').val(),
+                    apellido_paterno: $('#apellido_paterno').val(),
+                    apellido_materno: $('#apellido_materno').val()
+                };
+
+                $.ajax({
+                    url: API_URL,
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(datosAutor),
+                    success: function(nuevoAutor) {
+                        alert('Autor añadido correctamente');
+                        cargarAutores(); // Recargamos la lista
+                        $('#autorForm')[0].reset(); // Limpiamos formulario
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

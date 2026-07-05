@@ -1,0 +1,9 @@
+# Ignorar dependencias de Node.js y Frameworks
+node_modules/
+.angular/
+dist/
+.env
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
